@@ -34,8 +34,8 @@ DB_USERNAME=root DB_PASSWORD=yourpassword mvn spring-boot:run
 
 - [x] Project skeleton, entities, repositories
 - [x] Student login (JWT, BCrypt) + demo seed data
-- [ ] Create / list / withdraw swap requests
-- [ ] Accept / reject with room swap + cascade
+- [x] Create / list / withdraw swap requests
+- [x] Accept / reject with room swap + cascade
 - [ ] React frontend (login, dashboard, incoming/outgoing requests)
 - [ ] Seed data and tests
 
@@ -50,3 +50,10 @@ Seeded on an empty database (password `password` for all): `aarav@iiitb.ac.in`, 
 |---|---|---|---|
 | POST | `/api/auth/login` | – | `{email, password}` → `{token, student}` |
 | GET | `/api/auth/me` | Bearer | Logged-in student with current room |
+| GET | `/api/students` | Bearer | Other students with a room (who you can ask to swap with) |
+| POST | `/api/swaps` | Bearer | `{recipientId, message?}` → create a PENDING request |
+| GET | `/api/swaps/incoming?pendingOnly=true` | Bearer | Requests sent to me (shown on login) |
+| GET | `/api/swaps/outgoing` | Bearer | Requests I sent |
+| POST | `/api/swaps/{id}/accept` | Bearer | Recipient accepts: rooms are swapped, other pending requests of both students are cancelled |
+| POST | `/api/swaps/{id}/reject` | Bearer | Recipient rejects: nothing changes |
+| POST | `/api/swaps/{id}/cancel` | Bearer | Requester withdraws a pending request |
