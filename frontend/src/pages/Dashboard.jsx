@@ -37,6 +37,14 @@ export default function Dashboard() {
 
   useEffect(() => { load() }, [load])
 
+  // check for new requests every 20s, so you don't have to log out and back in to see one
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') load()
+    }, 20000)
+    return () => clearInterval(id)
+  }, [load])
+
   const act = async (fn, successText) => {
     setNotice(null)
     try {
@@ -83,7 +91,10 @@ export default function Dashboard() {
             <div className="muted">{me.firstName} {me.lastName} · {me.rollNumber}</div>
           </div>
         </div>
-        <button className="secondary" onClick={logout}>Log out</button>
+        <div className="actions">
+          <button className="secondary" onClick={load}>Refresh</button>
+          <button className="secondary" onClick={logout}>Log out</button>
+        </div>
       </header>
 
       {notice && <div className={notice.type}>{notice.text}</div>}
