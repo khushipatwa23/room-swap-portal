@@ -2,9 +2,11 @@ package com.esd.roomswap;
 
 import com.esd.roomswap.entity.Room;
 import com.esd.roomswap.entity.Student;
+import com.esd.roomswap.entity.Warden;
 import com.esd.roomswap.repository.RoomRepository;
 import com.esd.roomswap.repository.StudentRepository;
 import com.esd.roomswap.repository.SwapRequestRepository;
+import com.esd.roomswap.repository.WardenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +18,7 @@ import java.util.List;
 /**
  * Makes sure our four team members exist (with rooms) every time the app starts,
  * so we always have someone to log in as during the demo. Everyone's password is "password".
+ * It also adds the warden account: warden@iiitb.ac.in / warden123.
  *
  * It also throws out the placeholder students from the very first version (Aarav, Diya, ...),
  * in case your database was created back then. That way you don't have to drop the DB by hand.
@@ -38,6 +41,7 @@ public class DataSeeder implements CommandLineRunner {
     private final RoomRepository roomRepository;
     private final StudentRepository studentRepository;
     private final SwapRequestRepository swapRepository;
+    private final WardenRepository wardenRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -68,6 +72,14 @@ public class DataSeeder implements CommandLineRunner {
                     .rollNumber(t[0]).firstName(t[1]).lastName(t[2]).email(t[3])
                     .password(hash)
                     .room(roomTaken ? null : room)
+                    .build());
+        }
+
+        // 3. the warden, if we don't have one yet
+        if (wardenRepository.findByEmail("warden@iiitb.ac.in").isEmpty()) {
+            wardenRepository.save(Warden.builder()
+                    .name("Hostel Warden").email("warden@iiitb.ac.in")
+                    .password(passwordEncoder.encode("warden123"))
                     .build());
         }
     }

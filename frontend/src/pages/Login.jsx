@@ -17,7 +17,8 @@ export default function Login() {
     try {
       const { data } = await api.post('/auth/login', { email, password })
       localStorage.setItem('token', data.token)
-      navigate('/')
+      localStorage.setItem('role', data.role)
+      navigate(data.role === 'WARDEN' ? '/warden' : '/')
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -30,7 +31,7 @@ export default function Login() {
       <form className="card login-card" onSubmit={submit}>
         <div className="login-logo"><Logo height={64} /></div>
         <h1>Hostel Room Swap</h1>
-        <p className="muted">Log in with your student account</p>
+        <p className="muted">Students and the hostel warden both log in here</p>
         <label>
           Email
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

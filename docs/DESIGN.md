@@ -24,6 +24,12 @@ erDiagram
         varchar password "BCrypt hash"
         bigint room_id FK "unique, nullable"
     }
+    WARDENS {
+        bigint id PK
+        varchar name
+        varchar email UK
+        varchar password "BCrypt hash"
+    }
     SWAP_REQUESTS {
         bigint id PK
         bigint requester_id FK
@@ -96,7 +102,10 @@ sequenceDiagram
 - `POST /api/auth/login` checks the BCrypt password hash and returns a JWT (valid 2 hours).
 - The React app stores the token in `localStorage` and sends it as `Authorization: Bearer <token>`.
 - `AuthInterceptor` rejects any other `/api/**` call without a valid token (HTTP 401), and passes
-  the student id to controllers, so a student can only act as themselves.
+  the caller's id to controllers, so a student can only act as themselves.
+- The token also carries a signed `role` claim (`STUDENT` or `WARDEN`). `/api/warden/**` needs
+  `WARDEN` and everything else needs `STUDENT`, otherwise HTTP 403. This is enforced on the server;
+  the React route guard only stops people landing on a page that would fail anyway.
 
 ## Project structure
 
@@ -104,17 +113,17 @@ sequenceDiagram
 room-swap-portal/
 ├── backend/                         Spring Boot 3 REST API
 │   └── src/main/java/com/esd/roomswap/
-│       ├── entity/                  Room, Student, SwapRequest, SwapStatus
+│       ├── entity/                  Room, Student, Warden, SwapRequest, SwapStatus, Role
 │       ├── repository/              Spring Data JPA repositories
-│       ├── service/                 AuthService, SwapService (swap + cascade logic)
-│       ├── controller/              AuthController, SwapController
+│       ├── service/                 AuthService, SwapService (swap + cascade logic), WardenService
+│       ├── controller/              AuthController, SwapController, WardenController
 │       ├── dto/                     Request/response records
 │       ├── security/                JwtUtil, AuthInterceptor, WebConfig (CORS, BCrypt)
 │       ├── exception/               ApiException, GlobalExceptionHandler
 │       └── DataSeeder.java          Demo rooms and students
 ├── frontend/                        React 18 + Vite
 │   └── src/
-│       ├── pages/                   Login, Dashboard
+│       ├── pages/                   Login, Dashboard (student), WardenDashboard
 │       ├── components/              Logo, Footer, RoomLabel, StatusBadge
 │       └── api.js                   Axios client with JWT header
 └── docs/DESIGN.md                   This file
@@ -122,7 +131,7 @@ room-swap-portal/
 
 ## Tests
 
-`mvn test` in `backend/` runs 9 tests against an in-memory H2 database, including:
+`mvn test` in `backend/` runs 15 tests against an in-memory H2 database, including:
 - login success, wrong password, and missing token
 - accept swaps both rooms and cancels the other pending requests of both students, while an
   unrelated request stays pending
@@ -130,3 +139,7 @@ room-swap-portal/
 - only the recipient can respond, no duplicate pending requests, no swapping with yourself
 - the full flow over HTTP (login, request, incoming list, accept, rooms flipped), and no sending a
   request back to someone who already asked you
+- past requests history shows decided requests from both sides
+- old demo students get replaced by the team on startup
+- warden can see all rooms; students get 403 on warden endpoints and the warden gets 403 on
+  student endpoints

@@ -19,6 +19,7 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the ER diagram, request lifecycle and h
 |---|---|
 | `rooms` | Hostel rooms (block, room number, floor) |
 | `students` | Students; `room_id` is the student's current room (unique, one student per room) |
+| `wardens` | Hostel warden accounts (separate login, role `WARDEN`) |
 | `swap_requests` | Requester, recipient, both rooms at request time, status (`PENDING` / `ACCEPTED` / `REJECTED` / `CANCELLED`), timestamps |
 
 On **accept**, the two students' `room_id` values are exchanged in one transaction, and any other
@@ -66,6 +67,9 @@ Password is `password` for all.
 | Suchi | MT2026110 | `suchi@iiitb.ac.in` | Block B, 201 |
 | Nitya Shree | MT2026120 | `nityashree@iiitb.ac.in` | Block B, 202 |
 
+**Warden:** `warden@iiitb.ac.in` / `warden123`. The warden sees every room and who's in it,
+plus every swap request. Only the warden token can open `/api/warden/**`, and students get a 403.
+
 They're added on every startup if missing, and the old placeholder students from the first
 version are removed automatically, so you shouldn't need to reset the database.
 
@@ -73,7 +77,7 @@ version are removed automatically, so you shouldn't need to reset the database.
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/login` | – | `{email, password}` → `{token, student}` |
+| POST | `/api/auth/login` | – | `{email, password}` → `{token, role, student or warden}` |
 | GET | `/api/auth/me` | Bearer | Logged-in student with current room |
 | GET | `/api/students` | Bearer | Other students with a room (who you can ask to swap with) |
 | POST | `/api/swaps` | Bearer | `{recipientId, message?}` → create a PENDING request |
@@ -83,3 +87,9 @@ version are removed automatically, so you shouldn't need to reset the database.
 | POST | `/api/swaps/{id}/accept` | Bearer | Recipient accepts: rooms are swapped, other pending requests of both students are cancelled |
 | POST | `/api/swaps/{id}/reject` | Bearer | Recipient rejects: nothing changes |
 | POST | `/api/swaps/{id}/cancel` | Bearer | Requester withdraws a pending request |
+| GET | `/api/warden/me` | Warden | Logged-in warden |
+| GET | `/api/warden/rooms` | Warden | Every room with its occupant (or empty) |
+| GET | `/api/warden/swaps` | Warden | Every swap request in the hostel, newest first |
+
+"Bearer" means a student token. Student endpoints reject a warden token, and warden endpoints
+reject a student token (HTTP 403).

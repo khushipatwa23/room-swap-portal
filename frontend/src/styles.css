@@ -40,3 +40,6 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eef0f2; verti
 .login-logo { display: flex; justify-content: center; margin-bottom: 4px; }
 .site-footer { text-align: center; padding: 18px 16px; font-size: .85rem; color: #6b7280; border-top: 1px solid #e5e7eb; background: #fff; }
 .swap-preview { background: #eff6ff; color: #1e3a8a; border-radius: 6px; padding: 10px 12px; font-size: .92rem; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stats .card { margin-bottom: 0; text-align: center; padding: 14px; }
+.stat-num { font-size: 1.6rem; font-weight: 700; color: #1e3a8a; }

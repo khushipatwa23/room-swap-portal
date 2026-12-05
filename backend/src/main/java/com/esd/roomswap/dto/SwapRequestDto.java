@@ -12,7 +12,7 @@ public record SwapRequestDto(Long id, StudentSummary requester, StudentSummary r
     public record StudentSummary(Long id, String rollNumber, String name) {
     }
 
-    private static StudentSummary summary(com.esd.roomswap.entity.Student s) {
+    public static StudentSummary summary(com.esd.roomswap.entity.Student s) {
         String name = s.getLastName() == null ? s.getFirstName() : s.getFirstName() + " " + s.getLastName();
         return new StudentSummary(s.getId(), s.getRollNumber(), name);
     }

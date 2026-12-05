@@ -17,6 +17,7 @@ api.interceptors.response.use(
   (err) => {
     if (err.response?.status === 401 && !err.config.url.includes('/auth/login')) {
       localStorage.removeItem('token')
+      localStorage.removeItem('role')
       window.location.href = '/login'
     }
     return Promise.reject(err)
