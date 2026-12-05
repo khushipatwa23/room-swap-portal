@@ -25,6 +25,40 @@ See [docs/DESIGN.md](docs/DESIGN.md) for the ER diagram, request lifecycle and h
 On **accept**, the two students' `room_id` values are exchanged in one transaction, and any other
 pending requests involving either student are cancelled, since their rooms have changed.
 
+## Demo walkthrough
+
+These screenshots are from the real app, running locally with the seeded accounts.
+
+**1. Log in.** Students and the warden use the same login page.
+
+![Login page](docs/screenshots/01-login.png)
+
+**2. Khushi's dashboard.** Khushi (Block A, Room 101) has a pending request from Suchi, with
+Accept and Reject buttons. In "Request a room swap" she has filtered to Block A and picked Nitya
+Shree, and the blue box shows where each of them would end up before she sends anything. Under
+"Past requests" she can see she rejected Priti's request earlier.
+
+![Student dashboard](docs/screenshots/02-student-dashboard.png)
+
+**3. Accepting a swap.** Khushi accepts Suchi's request. Her room changes to Block B, Room 201
+straight away, and the request moves to "Past requests" as ACCEPTED.
+
+![After accepting](docs/screenshots/03-after-accept.png)
+
+**4. Warden view.** The warden logs in with `warden@iiitb.ac.in` / `warden123` and sees every
+room and its occupant, which already shows the swap (Suchi is now in A-101, Khushi in B-201),
+plus every swap request in the hostel. Rooms can be filtered by block, floor and occupied or
+vacant. A student who tries to open this page, or call `/api/warden/**` directly, is refused.
+
+![Warden view](docs/screenshots/04-warden-view.png)
+
+### Try it yourself
+
+1. Start the backend and frontend (see "Running locally" below).
+2. Log in as `khushi@iiitb.ac.in` / `password`, pick Priti, and send a request.
+3. Log out, log in as `priti@iiitb.ac.in` / `password`, and accept it. Both rooms swap.
+4. Log out, log in as `warden@iiitb.ac.in` / `warden123`, and check the rooms table.
+
 ## Running locally
 
 You need Java 17+, Maven, Node 18+ and a running MySQL server.
@@ -55,6 +89,10 @@ then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject 
 - [x] React frontend (login, dashboard, incoming/outgoing requests)
 - [x] Seed data and tests
 - [x] Design docs (ER diagram, lifecycle, sequence diagram)
+- [x] Past requests history
+- [x] Filter by block / search, with a swap preview
+- [x] Warden login and warden-only view
+- [x] Screenshots and demo walkthrough
 
 ## Demo accounts
 
