@@ -30,7 +30,7 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eef0f2; verti
 .badge-cancelled { background: #e5e7eb; color: #4b5563; }
 .count { background: #dc2626; color: #fff; border-radius: 999px; font-size: .75rem; padding: 1px 8px; }
 .login-page { min-height: calc(100vh - 60px); display: flex; align-items: center; justify-content: center; }
-.login-card { width: 340px; display: flex; flex-direction: column; gap: 12px; }
+.login-card { width: 360px; display: flex; flex-direction: column; gap: 12px; }
 .app { min-height: 100vh; display: flex; flex-direction: column; }
 .app-main { flex: 1; }
 .brand { display: flex; align-items: center; gap: 16px; }
@@ -43,3 +43,9 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eef0f2; verti
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
 .stats .card { margin-bottom: 0; text-align: center; padding: 14px; }
 .stat-num { font-size: 1.6rem; font-weight: 700; color: #1e3a8a; }
+.google-button { display: flex; justify-content: center; min-height: 44px; }
+
+/* reply box in the incoming requests table */
+.reply-input { width: 100%; min-width: 140px; padding: 6px 8px; font-size: 0.9rem; }
+.messages { font-size: 0.9rem; max-width: 260px; }
+.messages div + div { margin-top: 4px; }

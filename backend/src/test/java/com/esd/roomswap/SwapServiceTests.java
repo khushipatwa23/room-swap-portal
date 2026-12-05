@@ -5,7 +5,7 @@ import com.esd.roomswap.entity.Student;
 import com.esd.roomswap.entity.SwapStatus;
 import com.esd.roomswap.exception.ApiException;
 import com.esd.roomswap.repository.StudentRepository;
-import com.esd.roomswap.repository.SwapRequestRepository;
+import com.esd.roomswap.repository.SwapApplicationRepository;
 import com.esd.roomswap.service.SwapService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +25,7 @@ class SwapServiceTests {
 
     @Autowired SwapService swapService;
     @Autowired StudentRepository students;
-    @Autowired SwapRequestRepository swaps;
+    @Autowired SwapApplicationRepository swaps;
 
     Student s(String email) { return students.findByEmail(email).orElseThrow(); }
     String room(String email) { return s(email).getRoom().getRoomNumber(); }
@@ -44,7 +44,7 @@ class SwapServiceTests {
 
         assertThat(swapService.incoming(priti, true)).extracting("id").containsExactly(main.id());
 
-        swapService.accept(priti, main.id());
+        swapService.accept(priti, main.id(), null);
 
         assertThat(room("khushi@iiitb.ac.in")).isEqualTo("102");
         assertThat(room("priti@iiitb.ac.in")).isEqualTo("101");
@@ -60,7 +60,7 @@ class SwapServiceTests {
         Long priti = s("priti@iiitb.ac.in").getId();
         var r = swapService.create(khushi, new CreateSwapRequest(priti, null));
 
-        swapService.reject(priti, r.id());
+        swapService.reject(priti, r.id(), null);
 
         assertThat(room("khushi@iiitb.ac.in")).isEqualTo("101");
         assertThat(room("priti@iiitb.ac.in")).isEqualTo("102");
@@ -73,7 +73,7 @@ class SwapServiceTests {
         Long priti = s("priti@iiitb.ac.in").getId();
         var r = swapService.create(khushi, new CreateSwapRequest(priti, null));
 
-        assertThatThrownBy(() -> swapService.accept(khushi, r.id())).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> swapService.accept(khushi, r.id(), null)).isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> swapService.create(khushi, new CreateSwapRequest(priti, null)))
                 .isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> swapService.create(khushi, new CreateSwapRequest(khushi, null)))
@@ -89,7 +89,7 @@ class SwapServiceTests {
         var sent = swapService.create(khushi, new CreateSwapRequest(priti, null));
         var got = swapService.create(suchi, new CreateSwapRequest(khushi, null));
         var stillPending = swapService.create(khushi, new CreateSwapRequest(s("nityashree@iiitb.ac.in").getId(), null));
-        swapService.reject(priti, sent.id());
+        swapService.reject(priti, sent.id(), null);
         swapService.cancel(suchi, got.id());
 
         assertThat(swapService.history(khushi)).extracting("id")

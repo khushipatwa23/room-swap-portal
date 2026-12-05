@@ -1,7 +1,10 @@
 package com.esd.roomswap.entity;
 
-/** Who is logged in. Goes into the JWT so the backend can tell students and the warden apart. */
+/**
+ * The two roles the course asks for. ADMIN is the hostel warden, USER is a normal student.
+ * It goes into our JWT so the backend can tell them apart on every request.
+ */
 public enum Role {
-    STUDENT,
-    WARDEN
+    ADMIN,
+    USER
 }

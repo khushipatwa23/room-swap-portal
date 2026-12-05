@@ -45,7 +45,6 @@ public class JwtUtil {
     public TokenUser parse(String token) {
         Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
         String role = claims.get("role", String.class);
-        // tokens from before roles existed were all student tokens
-        return new TokenUser(Long.valueOf(claims.getSubject()), role == null ? Role.STUDENT : Role.valueOf(role));
+        return new TokenUser(Long.valueOf(claims.getSubject()), Role.valueOf(role));
     }
 }

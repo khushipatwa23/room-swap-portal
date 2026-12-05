@@ -1,36 +1,36 @@
 package com.esd.roomswap.controller;
 
+import com.esd.roomswap.dto.EmployeeDto;
 import com.esd.roomswap.dto.RoomOccupancyDto;
-import com.esd.roomswap.dto.SwapRequestDto;
-import com.esd.roomswap.dto.WardenDto;
-import com.esd.roomswap.service.WardenService;
+import com.esd.roomswap.dto.SwapApplicationDto;
+import com.esd.roomswap.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static com.esd.roomswap.security.AuthInterceptor.WARDEN_ID_ATTR;
+import static com.esd.roomswap.security.AuthInterceptor.ADMIN_ID_ATTR;
 
-/** Everything under /api/warden. AuthInterceptor already made sure the caller is the warden. */
+/** Everything under /api/warden. AuthInterceptor already made sure the caller has the ADMIN role. */
 @RestController
 @RequestMapping("/api/warden")
 @RequiredArgsConstructor
 public class WardenController {
 
-    private final WardenService wardenService;
+    private final AdminService adminService;
 
     @GetMapping("/me")
-    public WardenDto me(@RequestAttribute(WARDEN_ID_ATTR) Long wardenId) {
-        return wardenService.me(wardenId);
+    public EmployeeDto me(@RequestAttribute(ADMIN_ID_ATTR) Long employeeId) {
+        return adminService.me(employeeId);
     }
 
     @GetMapping("/rooms")
     public List<RoomOccupancyDto> rooms() {
-        return wardenService.rooms();
+        return adminService.rooms();
     }
 
     @GetMapping("/swaps")
-    public List<SwapRequestDto> swaps() {
-        return wardenService.allSwaps();
+    public List<SwapApplicationDto> swaps() {
+        return adminService.allSwaps();
     }
 }

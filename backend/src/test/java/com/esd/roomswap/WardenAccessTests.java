@@ -1,6 +1,5 @@
 package com.esd.roomswap;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,24 +21,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class WardenAccessTests {
 
     @Autowired MockMvc mvc;
-    @Autowired ObjectMapper json;
 
-    private String token(String email, String password) throws Exception {
-        String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        return "Bearer " + json.readTree(body).get("token").asText();
-    }
+    @Autowired Tokens tokens;
 
     @Test
-    void wardenLogsInAndSeesEveryRoom() throws Exception {
-        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"warden@iiitb.ac.in\",\"password\":\"warden123\"}"))
-                .andExpect(jsonPath("$.role").value("WARDEN"))
-                .andExpect(jsonPath("$.warden.name").value("Hostel Warden"));
-
-        mvc.perform(get("/api/warden/rooms").header("Authorization", token("warden@iiitb.ac.in", "warden123")))
+    void adminSeesEveryRoom() throws Exception {
+        mvc.perform(get("/api/warden/rooms").header("Authorization", tokens.warden()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(4))
                 .andExpect(jsonPath("$[0].room.roomNumber").value("101"))
@@ -48,7 +35,7 @@ class WardenAccessTests {
 
     @Test
     void studentsAreKeptOutOfTheWardenView() throws Exception {
-        String khushi = token("khushi@iiitb.ac.in", "password");
+        String khushi = tokens.student("khushi@iiitb.ac.in");
         mvc.perform(get("/api/warden/rooms").header("Authorization", khushi)).andExpect(status().isForbidden());
         mvc.perform(get("/api/warden/swaps").header("Authorization", khushi)).andExpect(status().isForbidden());
     }
@@ -59,8 +46,8 @@ class WardenAccessTests {
     }
 
     @Test
-    void wardenCantUseStudentEndpoints() throws Exception {
-        String warden = token("warden@iiitb.ac.in", "warden123");
+    void adminCantUseStudentEndpoints() throws Exception {
+        String warden = tokens.warden();
         mvc.perform(get("/api/swaps/incoming").header("Authorization", warden)).andExpect(status().isForbidden());
         mvc.perform(post("/api/swaps").header("Authorization", warden)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"recipientId\":1}"))

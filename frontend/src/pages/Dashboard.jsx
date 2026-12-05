@@ -16,6 +16,8 @@ export default function Dashboard() {
   const [history, setHistory] = useState([])
   const [recipientId, setRecipientId] = useState('')
   const [message, setMessage] = useState('')
+  // replies typed into the incoming table, keyed by application id
+  const [replies, setReplies] = useState({})
   const [blockFilter, setBlockFilter] = useState('')
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState(null) // green or red banner at the top: { type, text }
@@ -64,7 +66,7 @@ export default function Dashboard() {
     e.preventDefault()
     if (!recipientId) return
     act(async () => {
-      await api.post('/swaps', { recipientId: Number(recipientId), message: message || null })
+      await api.post('/swaps', { recipientId: Number(recipientId), applicantMessage: message || null })
       setRecipientId('')
       setMessage('')
     }, 'Swap request sent.')
@@ -73,12 +75,15 @@ export default function Dashboard() {
   const respond = (id, action) => {
     if (action === 'accept' && !window.confirm('Accept this swap? Your room will be exchanged immediately.')) return
     const text = { accept: 'Swap accepted. Your room has been updated.', reject: 'Request rejected.', cancel: 'Request withdrawn.' }[action]
-    act(() => api.post(`/swaps/${id}/${action}`), text)
+    // accept/reject can carry an optional note back to the applicant, cancel doesn't
+    const body = action === 'cancel' ? undefined : { recipientMessage: replies[id] || null }
+    act(() => api.post(`/swaps/${id}/${action}`, body), text)
   }
 
   const logout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('role')
+    window.google?.accounts?.id?.disableAutoSelect()
     navigate('/login')
   }
 
@@ -87,10 +92,10 @@ export default function Dashboard() {
   const pendingCount = incoming.filter((r) => r.status === 'PENDING').length
 
   // narrow the list down by block and/or a search on name, roll no. or room no.
-  const blocks = [...new Set(students.map((s) => s.room.hostelBlock))].sort()
+  const blocks = [...new Set(students.map((s) => s.room.hostelName))].sort()
   const q = search.trim().toLowerCase()
   const filtered = students.filter((s) =>
-    (!blockFilter || s.room.hostelBlock === blockFilter) &&
+    (!blockFilter || s.room.hostelName === blockFilter) &&
     (!q || `${s.firstName} ${s.lastName ?? ''} ${s.rollNumber} ${s.room.roomNumber}`.toLowerCase().includes(q)))
   const picked = students.find((s) => String(s.id) === recipientId)
 
@@ -126,17 +131,30 @@ export default function Dashboard() {
         ) : (
           <table>
             <thead>
-              <tr><th>From</th><th>Their room</th><th>Your room</th><th>Message</th><th>Sent</th><th>Status</th><th></th></tr>
+              <tr><th>From</th><th>Their room</th><th>Your room</th><th>Their message</th><th>Sent</th><th>Status</th><th>Your reply</th><th></th></tr>
             </thead>
             <tbody>
               {incoming.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.requester.name}<div className="muted">{r.requester.rollNumber}</div></td>
-                  <td><RoomLabel room={r.requesterRoom} /></td>
+                  <td>{r.applicant.name}<div className="muted">{r.applicant.rollNumber}</div></td>
+                  <td><RoomLabel room={r.applicantRoom} /></td>
                   <td><RoomLabel room={r.recipientRoom} /></td>
-                  <td>{r.message || <span className="muted">—</span>}</td>
+                  <td>{r.applicantMessage || <span className="muted">—</span>}</td>
                   <td>{fmt(r.createdAt)}</td>
                   <td><StatusBadge status={r.status} /></td>
+                  <td>
+                    {r.status === 'PENDING' ? (
+                      <input
+                        className="reply-input"
+                        placeholder="Optional reply"
+                        maxLength={500}
+                        value={replies[r.id] || ''}
+                        onChange={(e) => setReplies({ ...replies, [r.id]: e.target.value })}
+                      />
+                    ) : (
+                      r.recipientMessage || <span className="muted">—</span>
+                    )}
+                  </td>
                   <td className="actions">
                     {r.status === 'PENDING' && (
                       <>
@@ -171,7 +189,7 @@ export default function Dashboard() {
               <option value="">{filtered.length ? `Select a student (${filtered.length} found)…` : 'No one matches that'}</option>
               {filtered.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.firstName} {s.lastName} ({s.rollNumber}) · Block {s.room.hostelBlock}, Room {s.room.roomNumber}
+                  {s.firstName} {s.lastName} ({s.rollNumber}) · {s.room.hostelName}, Room {s.room.roomNumber}
                 </option>
               ))}
             </select>
@@ -202,7 +220,7 @@ export default function Dashboard() {
                 <tr key={r.id}>
                   <td>{r.recipient.name}<div className="muted">{r.recipient.rollNumber}</div></td>
                   <td><RoomLabel room={r.recipientRoom} /></td>
-                  <td><RoomLabel room={r.requesterRoom} /></td>
+                  <td><RoomLabel room={r.applicantRoom} /></td>
                   <td>{fmt(r.createdAt)}</td>
                   <td><StatusBadge status={r.status} /></td>
                   <td className="actions">
@@ -224,18 +242,23 @@ export default function Dashboard() {
         ) : (
           <table>
             <thead>
-              <tr><th></th><th>With</th><th>Rooms involved</th><th>Sent</th><th>Decided</th><th>Status</th></tr>
+              <tr><th></th><th>With</th><th>Rooms involved</th><th>Messages</th><th>Sent</th><th>Decided</th><th>Status</th></tr>
             </thead>
             <tbody>
               {history.map((r) => {
-                const iSent = r.requester.id === me.id
-                const other = iSent ? r.recipient : r.requester
+                const iSent = r.applicant.id === me.id
+                const other = iSent ? r.recipient : r.applicant
                 return (
                   <tr key={r.id}>
                     <td className="muted">{iSent ? 'Sent' : 'Received'}</td>
                     <td>{other.name}<div className="muted">{other.rollNumber}</div></td>
                     <td>
-                      {r.requesterRoom.hostelBlock}-{r.requesterRoom.roomNumber} ⇄ {r.recipientRoom.hostelBlock}-{r.recipientRoom.roomNumber}
+                      {r.applicantRoom.hostelName}-{r.applicantRoom.roomNumber} ⇄ {r.recipientRoom.hostelName}-{r.recipientRoom.roomNumber}
+                    </td>
+                    <td className="messages">
+                      {r.applicantMessage && <div><span className="muted">{r.applicant.name}:</span> {r.applicantMessage}</div>}
+                      {r.recipientMessage && <div><span className="muted">{r.recipient.name}:</span> {r.recipientMessage}</div>}
+                      {!r.applicantMessage && !r.recipientMessage && <span className="muted">—</span>}
                     </td>
                     <td>{fmt(r.createdAt)}</td>
                     <td>{fmt(r.respondedAt)}</td>

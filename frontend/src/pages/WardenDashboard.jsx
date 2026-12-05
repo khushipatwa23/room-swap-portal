@@ -5,7 +5,7 @@ import Logo from '../components/Logo.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 
 const fmt = (ts) => (ts ? new Date(ts).toLocaleString() : '')
-const short = (room) => `${room.hostelBlock}-${room.roomNumber}`
+const short = (room) => `${room.hostelName}-${room.roomNumber}`
 
 /** Warden-only page: who lives where, plus every swap request in the hostel. */
 export default function WardenDashboard() {
@@ -38,15 +38,16 @@ export default function WardenDashboard() {
   const logout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('role')
+    window.google?.accounts?.id?.disableAutoSelect()
     navigate('/login')
   }
 
   if (!warden) return <div className="container">{error ? <div className="error">{error}</div> : 'Loading…'}</div>
 
-  const blocks = [...new Set(rooms.map((r) => r.room.hostelBlock))].sort()
+  const blocks = [...new Set(rooms.map((r) => r.room.hostelName))].sort()
   const floors = [...new Set(rooms.map((r) => r.room.floor))].sort((a, b) => a - b)
   const shownRooms = rooms.filter((r) =>
-    (!block || r.room.hostelBlock === block) &&
+    (!block || r.room.hostelName === block) &&
     (!floor || String(r.room.floor) === floor) &&
     (!availability || (availability === 'vacant' ? !r.occupant : !!r.occupant)))
   const occupied = rooms.filter((r) => r.occupant).length
@@ -102,7 +103,7 @@ export default function WardenDashboard() {
           <tbody>
             {shownRooms.map(({ room, occupant }) => (
               <tr key={room.id}>
-                <td>{room.hostelBlock}</td>
+                <td>{room.hostelName}</td>
                 <td>{room.roomNumber}</td>
                 <td>{room.floor}</td>
                 <td>{occupant ? occupant.name : <span className="badge badge-cancelled">Vacant</span>}</td>
@@ -126,13 +127,18 @@ export default function WardenDashboard() {
           <p className="muted">No swap requests yet.</p>
         ) : (
           <table>
-            <thead><tr><th>From</th><th>To</th><th>Rooms</th><th>Sent</th><th>Decided</th><th>Status</th></tr></thead>
+            <thead><tr><th>From</th><th>To</th><th>Rooms</th><th>Messages</th><th>Sent</th><th>Decided</th><th>Status</th></tr></thead>
             <tbody>
               {shownSwaps.map((s) => (
                 <tr key={s.id}>
-                  <td>{s.requester.name}<div className="muted">{s.requester.rollNumber}</div></td>
+                  <td>{s.applicant.name}<div className="muted">{s.applicant.rollNumber}</div></td>
                   <td>{s.recipient.name}<div className="muted">{s.recipient.rollNumber}</div></td>
-                  <td>{short(s.requesterRoom)} ⇄ {short(s.recipientRoom)}</td>
+                  <td>{short(s.applicantRoom)} ⇄ {short(s.recipientRoom)}</td>
+                  <td className="messages">
+                    {s.applicantMessage && <div><span className="muted">Asked:</span> {s.applicantMessage}</div>}
+                    {s.recipientMessage && <div><span className="muted">Reply:</span> {s.recipientMessage}</div>}
+                    {!s.applicantMessage && !s.recipientMessage && <span className="muted">—</span>}
+                  </td>
                   <td>{fmt(s.createdAt)}</td>
                   <td>{fmt(s.respondedAt)}</td>
                   <td><StatusBadge status={s.status} /></td>

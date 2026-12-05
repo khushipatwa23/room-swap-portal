@@ -11,8 +11,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 /**
  * Our simple gatekeeper. No token or a bad token means a 401.
  *
- * Then it checks the role: /api/warden/** is warden-only, and everything else is for
- * students. Getting the wrong one is a 403. This is checked here on the server, so hiding
+ * Then it checks the role: /api/warden/** needs ADMIN (the warden), and everything else
+ * needs USER (a student). Getting the wrong one is a 403. This is checked here on the server, so hiding
  * the warden page in the React app isn't the only thing stopping a student.
  *
  * With a good token we stash the caller's id on the request, so controllers know who is
@@ -23,7 +23,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class AuthInterceptor implements HandlerInterceptor {
 
     public static final String STUDENT_ID_ATTR = "studentId";
-    public static final String WARDEN_ID_ATTR = "wardenId";
+    public static final String ADMIN_ID_ATTR = "employeeId";
 
     private final JwtUtil jwtUtil;
 
@@ -33,7 +33,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing token");
+            reject(response, HttpServletResponse.SC_UNAUTHORIZED, "Please log in first");
             return false;
         }
 
@@ -41,19 +41,27 @@ public class AuthInterceptor implements HandlerInterceptor {
         try {
             user = jwtUtil.parse(header.substring(7));
         } catch (Exception e) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid or expired token");
+            reject(response, HttpServletResponse.SC_UNAUTHORIZED, "Your session has expired, please log in again");
             return false;
         }
 
         boolean wardenArea = request.getRequestURI().startsWith("/api/warden");
-        Role needed = wardenArea ? Role.WARDEN : Role.STUDENT;
+        Role needed = wardenArea ? Role.ADMIN : Role.USER;
         if (user.role() != needed) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+            reject(response, HttpServletResponse.SC_FORBIDDEN,
                     wardenArea ? "Only the warden can see this" : "This part is for students");
             return false;
         }
 
-        request.setAttribute(wardenArea ? WARDEN_ID_ATTR : STUDENT_ID_ATTR, user.id());
+        request.setAttribute(wardenArea ? ADMIN_ID_ATTR : STUDENT_ID_ATTR, user.id());
         return true;
+    }
+
+    /** Same {"error": "..."} shape as GlobalExceptionHandler, so the frontend can show it as is. */
+    private static void reject(HttpServletResponse response, int status, String message) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"error\":\"" + message + "\"}");
     }
 }

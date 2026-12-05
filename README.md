@@ -8,126 +8,139 @@ Academic ERP (ESD project), use case **7.2**:
 
 ## Stack
 
-- **Backend:** Spring Boot 3 (Java 17+), Spring Data JPA, MySQL
+- **Backend:** Spring Boot 3 (Java 17+), Spring Data JPA, MySQL, JWT
 - **Frontend:** React 18 (Vite), React Router, Axios
+- **Login:** Sign in with Google (OAuth 2.0 / OpenID Connect ID token), with two roles
 
-See [docs/DESIGN.md](docs/DESIGN.md) for the ER diagram, request lifecycle and how the swap cascade works.
+See [docs/DESIGN.md](docs/DESIGN.md) for the class diagram, OR mapping, request lifecycle and
+how the swap cascade works. The SQL scripts are in [db/](db).
 
-## Data model
+## Roles
+
+| Role | Who | Table | What they can do |
+|---|---|---|---|
+| **Admin** | Hostel warden, i.e. an employee of the **Estate** department | `employees` (+ `departments`) | See every room and who's in it, and every swap application. Can't act as a student. |
+| **Normal User** | A student | `students` | Send swap applications, accept or reject ones sent to them, withdraw their own, see history. Can't open the warden pages. |
+
+The role is decided on the server when you sign in: if your Google email belongs to an Estate
+employee you're Admin, if it belongs to a student you're a Normal User, and anyone else is
+refused. The role goes into a signed JWT and every API call is checked against it.
+
+## Data model (from the course class diagram)
 
 | Table | Purpose |
 |---|---|
-| `rooms` | Hostel rooms (block, room number, floor) |
-| `students` | Students; `room_id` is the student's current room (unique, one student per room) |
-| `wardens` | Hostel warden accounts (separate login, role `WARDEN`) |
-| `swap_requests` | Requester, recipient, both rooms at request time, status (`PENDING` / `ACCEPTED` / `REJECTED` / `CANCELLED`), timestamps |
+| `departments` | Departments; "Estate" is the one that runs the hostels |
+| `employees` | Employees; `department` → `departments`. Estate employees are Admins |
+| `students` | Students (Normal Users). `domain`, `specialisation`, `placement_id` are kept as plain nullable ids, since those tables belong to other ERP modules |
+| `hostel` | One row per room: `name` (block), `floor`, `room_number`, `student_id` (unique, nullable = vacant) |
+| `swap_application` | `applicant`, `recipient`, `applicant_message`, `status`, `recipient_message`, plus the two rooms and timestamps |
 
-On **accept**, the two students' `room_id` values are exchanged in one transaction, and any other
-pending requests involving either student are cancelled, since their rooms have changed.
+On **accept**, the two `hostel` rows exchange their `student_id` in one transaction, and any other
+pending applications involving either student are cancelled, since their rooms have changed.
 
 ## Demo walkthrough
 
-These screenshots are from the real app, running locally with the seeded accounts.
-
-**1. Log in.** Students and the warden use the same login page.
-
-![Login page](docs/screenshots/01-login.png)
-
-**2. Khushi's dashboard.** Khushi (Block A, Room 101) has a pending request from Suchi, with
-Accept and Reject buttons. In "Request a room swap" she has filtered to Block A and picked Nitya
-Shree, and the blue box shows where each of them would end up before she sends anything. Under
-"Past requests" she can see she rejected Priti's request earlier.
+**1. Student dashboard.** Priti has a pending application from Suchi, with Suchi's message and a
+box for an optional reply, plus Accept and Reject. Below that she can send her own application,
+and "Past requests" shows earlier ones with both messages.
 
 ![Student dashboard](docs/screenshots/02-student-dashboard.png)
 
-**3. Accepting a swap.** Khushi accepts Suchi's request. Her room changes to Block B, Room 201
-straight away, and the request moves to "Past requests" as ACCEPTED.
-
-![After accepting](docs/screenshots/03-after-accept.png)
-
-**4. Warden view.** The warden logs in with `warden@iiitb.ac.in` / `warden123` and sees every
-room and its occupant, which already shows the swap (Suchi is now in A-101, Khushi in B-201),
-plus every swap request in the hostel. Rooms can be filtered by block, floor and occupied or
-vacant. A student who tries to open this page, or call `/api/warden/**` directly, is refused.
+**2. Warden view (Admin).** Every room with its occupant, filterable by block, floor and occupied
+or vacant, and every swap application with both messages. A student who opens this page or calls
+`/api/warden/**` directly gets a 403.
 
 ![Warden view](docs/screenshots/04-warden-view.png)
 
-### Try it yourself
-
-1. Start the backend and frontend (see "Running locally" below).
-2. Log in as `khushi@iiitb.ac.in` / `password`, pick Priti, and send a request.
-3. Log out, log in as `priti@iiitb.ac.in` / `password`, and accept it. Both rooms swap.
-4. Log out, log in as `warden@iiitb.ac.in` / `warden123`, and check the rooms table.
-
 ## Running locally
 
-You need Java 17+, Maven, Node 18+ and a running MySQL server.
+You need Java 17+, Maven, Node 18+, a MySQL 8 server, and a Google OAuth Client ID.
 
-**1. Backend** (terminal 1), runs on http://localhost:8080
+### 1. Google Client ID (once)
+
+1. Go to Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID.
+2. Application type **Web application**. Under *Authorized JavaScript origins* add
+   `http://localhost:5173` and `http://localhost`.
+3. Copy the Client ID (it ends in `.apps.googleusercontent.com`). If the consent screen is in
+   *Testing* mode, add your three Gmail accounts as test users.
+
+### 2. Database
+
+Put your real Gmail addresses into `db/insert_data.sql` (the lines marked Admin Gmail and Normal
+User Gmail #1 / #2), then:
+
+```bash
+mysql -u root -p < db/create_tables.sql
+mysql -u root -p < db/alter_tables.sql
+mysql -u root -p < db/insert_data.sql
+```
+
+`db/drop_tables.sql` wipes everything if you want to start again.
+
+### 3. Backend (terminal 1), http://localhost:8080
+
 ```bash
 cd backend
-DB_USERNAME=root DB_PASSWORD=yourpassword mvn spring-boot:run
+DB_USERNAME=root DB_PASSWORD=yourpassword GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com mvn spring-boot:run
 ```
-The database `esd_room_swap` and its tables are created automatically, and 4 demo students are seeded.
 
-**2. Frontend** (terminal 2), runs on http://localhost:5173
+Hibernate doesn't create tables (`ddl-auto=none`); they come from the scripts above.
+
+### 4. Frontend (terminal 2), http://localhost:5173
+
 ```bash
 cd frontend
+cp .env.example .env      # then set VITE_GOOGLE_CLIENT_ID to the same Client ID
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173, log in as `khushi@iiitb.ac.in` / `password`, send a request to Priti,
-then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject it.
+### Try it
 
-## Roadmap
+1. Sign in with Normal User Gmail #1, pick a student, write a message, send.
+2. Sign out, sign in with Normal User Gmail #2 (the one you sent it to), type a reply, Accept. Both rooms swap.
+3. Sign out, sign in with the Admin Gmail and check the rooms table and the swap list.
+4. Exception flows: sign in with a Gmail that isn't in the database (refused), open `/warden` as a
+   student (403), accept the same request twice (409), send a request to yourself (400).
 
-- [x] Project skeleton, entities, repositories
-- [x] Student login (JWT, BCrypt) + demo seed data
-- [x] Create / list / withdraw swap requests
-- [x] Accept / reject with room swap + cascade
-- [x] React frontend (login, dashboard, incoming/outgoing requests)
-- [x] Seed data and tests
-- [x] Design docs (ER diagram, lifecycle, sequence diagram)
-- [x] Past requests history
-- [x] Filter by block / search, with a swap preview
-- [x] Warden login and warden-only view
-- [x] Screenshots and demo walkthrough
+## Demo data
 
-## Demo accounts
+| Name | Roll number | Room |
+|---|---|---|
+| Khushi | MT2026043 | Block A, 101 |
+| Priti | MT2026075 | Block A, 102 |
+| Suchi | MT2026110 | Block B, 201 |
+| Nitya Shree | MT2026120 | Block B, 202 |
 
-Password is `password` for all.
+Plus one warden, "Hostel Warden", in the Estate department.
 
-| Name | Roll number | Login email | Room |
+## API
+
+| Method | Path | Who | Description |
 |---|---|---|---|
-| Khushi | MT2026043 | `khushi@iiitb.ac.in` | Block A, 101 |
-| Priti | MT2026075 | `priti@iiitb.ac.in` | Block A, 102 |
-| Suchi | MT2026110 | `suchi@iiitb.ac.in` | Block B, 201 |
-| Nitya Shree | MT2026120 | `nityashree@iiitb.ac.in` | Block B, 202 |
+| POST | `/api/auth/google` | anyone | `{credential}` (Google ID token) → `{token, role, student or admin}` |
+| GET | `/api/auth/me` | Student | Logged-in student with current room |
+| GET | `/api/students` | Student | Other students with a room (who you can ask) |
+| POST | `/api/swaps` | Student | `{recipientId, applicantMessage?}` → new PENDING application |
+| GET | `/api/swaps/incoming?pendingOnly=true` | Student | Applications sent to me (shown on login) |
+| GET | `/api/swaps/outgoing` | Student | Applications I sent |
+| GET | `/api/swaps/history` | Student | My accepted / rejected / cancelled ones, newest first |
+| POST | `/api/swaps/{id}/accept` | Student | `{recipientMessage?}`; recipient accepts: rooms swapped, other pending ones of both students cancelled |
+| POST | `/api/swaps/{id}/reject` | Student | `{recipientMessage?}`; recipient rejects: nothing changes |
+| POST | `/api/swaps/{id}/cancel` | Student | Applicant withdraws a pending application |
+| GET | `/api/warden/me` | Admin | Logged-in warden |
+| GET | `/api/warden/rooms` | Admin | Every room with its occupant (or empty) |
+| GET | `/api/warden/swaps` | Admin | Every swap application, newest first |
 
-**Warden:** `warden@iiitb.ac.in` / `warden123`. The warden sees every room and who's in it,
-plus every swap request. Only the warden token can open `/api/warden/**`, and students get a 403.
+Errors always come back as `{"error": "..."}` with a 4xx status (400 bad input, 401 not logged in,
+403 wrong role, 404 not found, 409 conflict). A 500 only happens for a real bug.
 
-They're added on every startup if missing, and the old placeholder students from the first
-version are removed automatically, so you shouldn't need to reset the database.
+## Tests
 
-## API so far
+```bash
+cd backend && mvn test
+```
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/login` | – | `{email, password}` → `{token, role, student or warden}` |
-| GET | `/api/auth/me` | Bearer | Logged-in student with current room |
-| GET | `/api/students` | Bearer | Other students with a room (who you can ask to swap with) |
-| POST | `/api/swaps` | Bearer | `{recipientId, message?}` → create a PENDING request |
-| GET | `/api/swaps/incoming?pendingOnly=true` | Bearer | Requests sent to me (shown on login) |
-| GET | `/api/swaps/outgoing` | Bearer | Requests I sent |
-| GET | `/api/swaps/history` | Bearer | My accepted / rejected / cancelled requests, newest first |
-| POST | `/api/swaps/{id}/accept` | Bearer | Recipient accepts: rooms are swapped, other pending requests of both students are cancelled |
-| POST | `/api/swaps/{id}/reject` | Bearer | Recipient rejects: nothing changes |
-| POST | `/api/swaps/{id}/cancel` | Bearer | Requester withdraws a pending request |
-| GET | `/api/warden/me` | Warden | Logged-in warden |
-| GET | `/api/warden/rooms` | Warden | Every room with its occupant (or empty) |
-| GET | `/api/warden/swaps` | Warden | Every swap request in the hostel, newest first |
-
-"Bearer" means a student token. Student endpoints reject a warden token, and warden endpoints
-reject a student token (HTTP 403).
+28 tests on an in-memory H2 database (Google's check is mocked), covering Google login for both
+roles and unknown accounts, the swap and cascade, role checks and error handling.
