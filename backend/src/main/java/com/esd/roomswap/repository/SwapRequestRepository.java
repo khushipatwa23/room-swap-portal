@@ -4,6 +4,7 @@ import com.esd.roomswap.entity.Student;
 import com.esd.roomswap.entity.SwapRequest;
 import com.esd.roomswap.entity.SwapStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -29,4 +30,9 @@ public interface SwapRequestRepository extends JpaRepository<SwapRequest, Long> 
               and (r.requester in (:a, :b) or r.recipient in (:a, :b))
             """)
     List<SwapRequest> findPendingInvolving(@Param("a") Student a, @Param("b") Student b);
+
+    /** Used by the seeder to clear out old demo students along with their requests. */
+    @Modifying
+    @Query("delete from SwapRequest r where r.requester = :s or r.recipient = :s")
+    void deleteAllInvolving(@Param("s") Student s);
 }

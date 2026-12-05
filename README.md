@@ -42,11 +42,6 @@ npm install
 npm run dev
 ```
 
-The IIIT Bangalore logo is loaded from `frontend/public/iiitb-logo.png`. If it is missing, download it with:
-```bash
-curl -L -o frontend/public/iiitb-logo.png https://www.iiitb.ac.in/includefiles/settings/IIITB_logo_with_Institute_Name_png1.png
-```
-
 Open http://localhost:5173, log in as `khushi@iiitb.ac.in` / `password`, send a request to Priti,
 then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject it.
 
@@ -62,7 +57,7 @@ then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject 
 
 ## Demo accounts
 
-Seeded automatically when the database is empty. Password is `password` for all.
+Password is `password` for all.
 
 | Name | Roll number | Login email | Room |
 |---|---|---|---|
@@ -71,8 +66,8 @@ Seeded automatically when the database is empty. Password is `password` for all.
 | Suchi | MT2026110 | `suchi@iiitb.ac.in` | Block B, 201 |
 | Nitya Shree | MT2026120 | `nityashree@iiitb.ac.in` | Block B, 202 |
 
-If your database already has older demo data, reset it with `DROP DATABASE esd_room_swap;` in MySQL
-and restart the backend; it will recreate the tables and seed these students.
+They're added on every startup if missing, and the old placeholder students from the first
+version are removed automatically, so you shouldn't need to reset the database.
 
 ## API so far
 
