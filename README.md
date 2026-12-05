@@ -55,20 +55,9 @@ or vacant, and every swap application with both messages. A student who opens th
 
 ## Running locally
 
-You need Java 17+, Maven, Node 18+, a MySQL 8 server, and a Google OAuth Client ID.
+You need Java 17+, Maven, Node 18+ and a MySQL 8 server.
 
-### 1. Google Client ID (once)
-
-1. Go to Google Cloud Console → APIs & Services → Credentials → Create credentials → OAuth client ID.
-2. Application type **Web application**. Under *Authorized JavaScript origins* add
-   `http://localhost:5173` and `http://localhost`.
-3. Copy the Client ID (it ends in `.apps.googleusercontent.com`). If the consent screen is in
-   *Testing* mode, add your three Gmail accounts as test users.
-
-### 2. Database
-
-Put your real Gmail addresses into `db/insert_data.sql` (the lines marked Admin Gmail and Normal
-User Gmail #1 / #2), then:
+### 1. Database
 
 ```bash
 mysql -u root -p < db/create_tables.sql
@@ -76,31 +65,47 @@ mysql -u root -p < db/alter_tables.sql
 mysql -u root -p < db/insert_data.sql
 ```
 
-`db/drop_tables.sql` wipes everything if you want to start again.
+`db/drop_tables.sql` wipes everything if you want to start again (then run the three again).
 
-### 3. Backend (terminal 1), http://localhost:8080
+### 2. Backend (terminal 1), http://localhost:8080
 
 ```bash
 cd backend
-DB_USERNAME=root DB_PASSWORD=yourpassword GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com mvn spring-boot:run
+DB_USERNAME=root DB_PASSWORD=yourpassword mvn spring-boot:run
 ```
 
-Hibernate doesn't create tables (`ddl-auto=none`); they come from the scripts above.
+The Google Client ID is already set in `application.properties` (override with `GOOGLE_CLIENT_ID`
+if you make a new one). Hibernate doesn't create tables (`ddl-auto=none`); they come from the scripts.
 
-### 4. Frontend (terminal 2), http://localhost:5173
+### 3. Frontend (terminal 2), http://localhost:5173
 
 ```bash
 cd frontend
-cp .env.example .env      # then set VITE_GOOGLE_CLIENT_ID to the same Client ID
 npm install
 npm run dev
 ```
 
+`frontend/.env.development` already has the same Client ID, so there's nothing to copy.
+
+### Google Cloud settings this relies on
+
+In Google Cloud Console → APIs & Services → Credentials, the Web client must list
+`http://localhost:5173` and `http://localhost` under *Authorized JavaScript origins*. If the
+OAuth consent screen is in *Testing* mode, the three Gmail accounts below must be test users.
+
+### Demo logins
+
+| Role | Google account | Who they are in the app |
+|---|---|---|
+| Admin | `patwakhushi23@gmail.com` | Hostel Warden (Estate) |
+| Normal User | `4407.khushi.stkabirnav@gmail.com` | Khushi, Block A 101 |
+| Normal User | `swayampatwa8@gmail.com` | Nitya Shree, Block B 202 |
+
 ### Try it
 
-1. Sign in with Normal User Gmail #1, pick a student, write a message, send.
-2. Sign out, sign in with Normal User Gmail #2 (the one you sent it to), type a reply, Accept. Both rooms swap.
-3. Sign out, sign in with the Admin Gmail and check the rooms table and the swap list.
+1. Sign in as Khushi's Gmail, pick Nitya Shree, write a message, send.
+2. Sign out, sign in as Nitya Shree's Gmail, type a reply, Accept. Khushi is now in B-202 and Nitya Shree in A-101.
+3. Sign out, sign in with the warden Gmail and check the rooms table and the swap list.
 4. Exception flows: sign in with a Gmail that isn't in the database (refused), open `/warden` as a
    student (403), accept the same request twice (409), send a request to yourself (400).
 
