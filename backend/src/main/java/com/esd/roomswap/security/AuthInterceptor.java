@@ -7,7 +7,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-/** Requires a valid "Authorization: Bearer <jwt>" header and exposes the student id as a request attribute. */
+/**
+ * Our simple gatekeeper. No token or a bad token means a 401. With a good token we
+ * stash the student's id on the request, so controllers know who is calling and
+ * nobody can act on someone else's behalf.
+ */
 @Component
 @RequiredArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
@@ -18,7 +22,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        if (HttpMethod.OPTIONS.matches(request.getMethod())) return true; // CORS preflight
+        if (HttpMethod.OPTIONS.matches(request.getMethod())) return true; // let the browser's CORS preflight through, it never has a token
 
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith("Bearer ")) {

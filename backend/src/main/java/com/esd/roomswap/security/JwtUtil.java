@@ -31,7 +31,7 @@ public class JwtUtil {
                 .compact();
     }
 
-    /** @return the student id in the token; throws if the token is invalid or expired. */
+    /** Gives back the student id inside the token. Throws if it was tampered with or has expired. */
     public Long validateAndGetStudentId(String token) {
         String sub = Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token).getPayload().getSubject();

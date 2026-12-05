@@ -9,7 +9,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** Seeds a few rooms and students (password "password") on an empty database, for local demos. */
+/**
+ * Fills an empty DB with our four team members and their rooms so we have
+ * someone to log in as during the demo. Everyone's password is just "password".
+ */
 @Component
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {

@@ -32,7 +32,7 @@ public class SwapController {
         return swapService.create(me, body);
     }
 
-    /** Requests sent to me. Defaults to pending only, which is what the dashboard shows on login. */
+    /** Requests other people sent me. Only pending ones unless you tick "show past requests". */
     @GetMapping("/swaps/incoming")
     public List<SwapRequestDto> incoming(@RequestAttribute(STUDENT_ID_ATTR) Long me,
                                          @RequestParam(defaultValue = "true") boolean pendingOnly) {

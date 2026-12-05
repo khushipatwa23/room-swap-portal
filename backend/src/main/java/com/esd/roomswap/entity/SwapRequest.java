@@ -5,7 +5,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
-/** A request from one student to exchange rooms with another. */
+/** One student asking another: "want to swap rooms?" */
 @Entity
 @Table(name = "swap_requests")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
@@ -23,7 +23,10 @@ public class SwapRequest {
     @JoinColumn(name = "recipient_id")
     private Student recipient;
 
-    /** Snapshot of both rooms at request time, so history stays readable after a swap. */
+    /**
+     * We save both rooms as they were when the request was made. Otherwise, after the
+     * swap, the history would show the rooms the wrong way round.
+     */
     @ManyToOne(optional = false)
     @JoinColumn(name = "requester_room_id")
     private Room requesterRoom;

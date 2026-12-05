@@ -35,7 +35,7 @@ public class SwapService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Swap request not found"));
     }
 
-    /** Other students who have a room, i.e. who the logged-in student can ask to swap with. */
+    /** People you could swap with: everyone except you who actually has a room. */
     @Transactional(readOnly = true)
     public List<StudentDto> swappableStudents(Long me) {
         return studentRepository.findAll().stream()
@@ -82,18 +82,22 @@ public class SwapService {
     }
 
     /**
-     * Accept: swap the two students' rooms and cascade, all in one transaction.
-     * Cascade = every other pending request involving either student is cancelled,
-     * because the room it was made for no longer belongs to that student.
+     * The main part of 7.2. When the recipient says yes we swap the two rooms,
+     * and then "cascade": any other pending request involving either of them gets
+     * cancelled, since it was asking for a room that person doesn't have anymore.
+     * It's all one transaction, so we never end up with half a swap.
+     *
+     * noRollbackFor is there so that when we cancel a stale request below, the
+     * CANCELLED status actually sticks. No rooms have moved at that point, so it's safe.
      */
-    // noRollbackFor: so the stale-request CANCELLED status below is saved; all checks run before any room changes.
     @Transactional(noRollbackFor = ApiException.class)
     public SwapRequestDto accept(Long me, Long requestId) {
         SwapRequest r = pendingFor(me, requestId);
         Student requester = r.getRequester();
         Student recipient = r.getRecipient();
 
-        // Rooms may have changed since the request was made (e.g. reallocated by the estate office).
+        // The estate office (7.1) might have moved someone since the request was sent.
+        // If so, the request no longer makes sense, so we cancel it instead of swapping.
         if (!sameRoom(requester.getRoom(), r.getRequesterRoom()) || !sameRoom(recipient.getRoom(), r.getRecipientRoom())) {
             r.setStatus(SwapStatus.CANCELLED);
             r.setRespondedAt(LocalDateTime.now());
@@ -102,7 +106,9 @@ public class SwapService {
 
         Room a = requester.getRoom();
         Room b = recipient.getRoom();
-        // students.room_id is unique, so free one room first, flush, then reassign both.
+        // room_id is unique, so a direct A<->B swap trips the constraint halfway.
+        // Workaround: take the requester out of their room, give it to the recipient, then
+        // give the requester the recipient's old room. Flushing after each step keeps the order.
         requester.setRoom(null);
         studentRepository.saveAndFlush(requester);
         recipient.setRoom(a);
@@ -130,7 +136,7 @@ public class SwapService {
         return SwapRequestDto.from(r);
     }
 
-    /** The requester can withdraw their own pending request. */
+    /** Changed your mind? You can pull back a request as long as it's still pending. */
     @Transactional
     public SwapRequestDto cancel(Long me, Long requestId) {
         SwapRequest r = request(requestId);

@@ -16,7 +16,7 @@ export default function Dashboard() {
   const [showAllIncoming, setShowAllIncoming] = useState(false)
   const [recipientId, setRecipientId] = useState('')
   const [message, setMessage] = useState('')
-  const [notice, setNotice] = useState(null) // { type: 'error' | 'success', text }
+  const [notice, setNotice] = useState(null) // green or red banner at the top: { type, text }
 
   const load = useCallback(async () => {
     try {

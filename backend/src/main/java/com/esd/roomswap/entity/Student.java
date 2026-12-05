@@ -24,11 +24,11 @@ public class Student {
     @Column(nullable = false, unique = true)
     private String email;
 
-    /** Stored hashed (BCrypt) once auth is wired up. */
+    /** BCrypt hash, never the plain password. */
     @Column(nullable = false)
     private String password;
 
-    /** Current hostel room; one room per student, one student per room. */
+    /** Where the student stays right now. One student per room, which is why it's unique. */
     @OneToOne
     @JoinColumn(name = "room_id", unique = true)
     private Room room;

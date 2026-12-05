@@ -3,7 +3,7 @@ package com.esd.roomswap.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-/** A hostel room. Each room is allotted to at most one student (see Student.room). */
+/** A hostel room. At most one student lives in it (the link is on the Student side). */
 @Entity
 @Table(name = "rooms",
        uniqueConstraints = @UniqueConstraint(columnNames = {"hostel_block", "room_number"}))

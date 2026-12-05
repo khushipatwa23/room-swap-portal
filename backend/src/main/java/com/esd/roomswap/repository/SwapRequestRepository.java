@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface SwapRequestRepository extends JpaRepository<SwapRequest, Long> {
-    /** Incoming requests shown to a student on login. */
+    /** Shown on the dashboard right after login: requests waiting for my answer. */
     List<SwapRequest> findByRecipientAndStatusOrderByCreatedAtDesc(Student recipient, SwapStatus status);
 
     List<SwapRequest> findByRecipientOrderByCreatedAtDesc(Student recipient);
@@ -19,7 +19,10 @@ public interface SwapRequestRepository extends JpaRepository<SwapRequest, Long> 
 
     boolean existsByRequesterAndRecipientAndStatus(Student requester, Student recipient, SwapStatus status);
 
-    /** All pending requests that involve either student, on either side. Used to cascade after a swap. */
+    /**
+     * Every pending request where a or b shows up on either side.
+     * After a swap goes through, these are stale, so we cancel them.
+     */
     @Query("""
             select r from SwapRequest r
             where r.status = com.esd.roomswap.entity.SwapStatus.PENDING

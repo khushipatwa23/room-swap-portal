@@ -21,7 +21,7 @@ public class AuthController {
         return authService.login(req);
     }
 
-    /** The logged-in student's profile and current room. */
+    /** Who am I, and which room am I in? The dashboard calls this on load. */
     @GetMapping("/me")
     public StudentDto me(@RequestAttribute(AuthInterceptor.STUDENT_ID_ATTR) Long studentId) {
         return authService.me(studentId);
