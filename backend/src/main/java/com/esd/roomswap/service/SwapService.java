@@ -57,6 +57,10 @@ public class SwapService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "That student does not have a room allotted");
         if (swapRepository.existsByRequesterAndRecipientAndStatus(requester, recipient, SwapStatus.PENDING))
             throw new ApiException(HttpStatus.CONFLICT, "You already have a pending request to this student");
+        // if they've already asked *you*, sending one back is pointless, just accept theirs
+        if (swapRepository.existsByRequesterAndRecipientAndStatus(recipient, requester, SwapStatus.PENDING))
+            throw new ApiException(HttpStatus.CONFLICT,
+                    "This student already sent you a swap request. Accept it from your incoming requests instead");
 
         SwapRequest r = SwapRequest.builder()
                 .requester(requester).recipient(recipient)

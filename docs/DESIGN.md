@@ -122,9 +122,11 @@ room-swap-portal/
 
 ## Tests
 
-`mvn test` in `backend/` runs 7 tests against an in-memory H2 database, including:
+`mvn test` in `backend/` runs 9 tests against an in-memory H2 database, including:
 - login success, wrong password, and missing token
 - accept swaps both rooms and cancels the other pending requests of both students, while an
   unrelated request stays pending
 - reject leaves rooms unchanged
 - only the recipient can respond, no duplicate pending requests, no swapping with yourself
+- the full flow over HTTP (login, request, incoming list, accept, rooms flipped), and no sending a
+  request back to someone who already asked you
