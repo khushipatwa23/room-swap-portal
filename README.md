@@ -33,8 +33,20 @@ DB_USERNAME=root DB_PASSWORD=yourpassword mvn spring-boot:run
 ## Roadmap
 
 - [x] Project skeleton, entities, repositories
-- [ ] Student login
+- [x] Student login (JWT, BCrypt) + demo seed data
 - [ ] Create / list / withdraw swap requests
 - [ ] Accept / reject with room swap + cascade
 - [ ] React frontend (login, dashboard, incoming/outgoing requests)
 - [ ] Seed data and tests
+
+## Demo accounts
+
+Seeded on an empty database (password `password` for all): `aarav@iiitb.ac.in`, `diya@iiitb.ac.in`,
+`rohan@iiitb.ac.in`, `sneha@iiitb.ac.in`.
+
+## API so far
+
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/login` | – | `{email, password}` → `{token, student}` |
+| GET | `/api/auth/me` | Bearer | Logged-in student with current room |
