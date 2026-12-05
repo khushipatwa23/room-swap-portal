@@ -11,6 +11,8 @@ Academic ERP (ESD project), use case **7.2**:
 - **Backend:** Spring Boot 3 (Java 17+), Spring Data JPA, MySQL
 - **Frontend:** React 18 (Vite), React Router, Axios
 
+See [docs/DESIGN.md](docs/DESIGN.md) for the ER diagram, request lifecycle and how the swap cascade works.
+
 ## Data model
 
 | Table | Purpose |
@@ -55,7 +57,8 @@ then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject 
 - [x] Create / list / withdraw swap requests
 - [x] Accept / reject with room swap + cascade
 - [x] React frontend (login, dashboard, incoming/outgoing requests)
-- [ ] Seed data and tests
+- [x] Seed data and tests
+- [x] Design docs (ER diagram, lifecycle, sequence diagram)
 
 ## Demo accounts
 
