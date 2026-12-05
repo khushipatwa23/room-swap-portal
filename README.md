@@ -9,7 +9,7 @@ Academic ERP (ESD project), use case **7.2**:
 ## Stack
 
 - **Backend:** Spring Boot 3 (Java 17+), Spring Data JPA, MySQL
-- **Frontend:** React (Vite) — coming in a later commit
+- **Frontend:** React 18 (Vite), React Router, Axios
 
 ## Data model
 
@@ -22,13 +22,26 @@ Academic ERP (ESD project), use case **7.2**:
 On **accept**, the two students' `room_id` values are exchanged in one transaction, and any other
 pending requests involving either student are cancelled, since their rooms have changed.
 
-## Running the backend
+## Running locally
 
+You need Java 17+, Maven, Node 18+ and a running MySQL server.
+
+**1. Backend** (terminal 1), runs on http://localhost:8080
 ```bash
-# needs a local MySQL; defaults to root/root on localhost:3306
 cd backend
 DB_USERNAME=root DB_PASSWORD=yourpassword mvn spring-boot:run
 ```
+The database `esd_room_swap` and its tables are created automatically, and 4 demo students are seeded.
+
+**2. Frontend** (terminal 2), runs on http://localhost:5173
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173, log in as `aarav@iiitb.ac.in` / `password`, send a request to Diya,
+then log out and log in as `diya@iiitb.ac.in` / `password` to accept or reject it.
 
 ## Roadmap
 
@@ -36,7 +49,7 @@ DB_USERNAME=root DB_PASSWORD=yourpassword mvn spring-boot:run
 - [x] Student login (JWT, BCrypt) + demo seed data
 - [x] Create / list / withdraw swap requests
 - [x] Accept / reject with room swap + cascade
-- [ ] React frontend (login, dashboard, incoming/outgoing requests)
+- [x] React frontend (login, dashboard, incoming/outgoing requests)
 - [ ] Seed data and tests
 
 ## Demo accounts
