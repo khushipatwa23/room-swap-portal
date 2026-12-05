@@ -23,10 +23,10 @@ public class DataSeeder implements CommandLineRunner {
         if (studentRepository.count() > 0) return;
 
         String[][] students = {
-                {"IMT2021001", "Aarav", "Sharma", "aarav@iiitb.ac.in", "A", "101", "1"},
-                {"IMT2021002", "Diya", "Patel", "diya@iiitb.ac.in", "A", "102", "1"},
-                {"MT2024003", "Rohan", "Iyer", "rohan@iiitb.ac.in", "B", "201", "2"},
-                {"MT2024004", "Sneha", "Reddy", "sneha@iiitb.ac.in", "B", "202", "2"},
+                {"MT2026043", "Khushi", null, "khushi@iiitb.ac.in", "A", "101", "1"},
+                {"MT2026075", "Priti", null, "priti@iiitb.ac.in", "A", "102", "1"},
+                {"MT2026110", "Suchi", null, "suchi@iiitb.ac.in", "B", "201", "2"},
+                {"MT2026120", "Nitya", "Shree", "nityashree@iiitb.ac.in", "B", "202", "2"},
         };
         String hash = passwordEncoder.encode("password");
         for (String[] s : students) {

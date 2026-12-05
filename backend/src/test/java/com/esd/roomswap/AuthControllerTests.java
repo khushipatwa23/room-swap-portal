@@ -25,7 +25,7 @@ class AuthControllerTests {
     @Test
     void loginWithSeededStudentReturnsToken() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"aarav@iiitb.ac.in\",\"password\":\"password\"}"))
+                        .content("{\"email\":\"khushi@iiitb.ac.in\",\"password\":\"password\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.student.room.roomNumber").value("101"));
@@ -34,7 +34,7 @@ class AuthControllerTests {
     @Test
     void wrongPasswordIsRejected() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"aarav@iiitb.ac.in\",\"password\":\"nope\"}"))
+                        .content("{\"email\":\"khushi@iiitb.ac.in\",\"password\":\"nope\"}"))
                 .andExpect(status().isUnauthorized());
     }
 

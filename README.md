@@ -40,8 +40,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173, log in as `aarav@iiitb.ac.in` / `password`, send a request to Diya,
-then log out and log in as `diya@iiitb.ac.in` / `password` to accept or reject it.
+Open http://localhost:5173, log in as `khushi@iiitb.ac.in` / `password`, send a request to Priti,
+then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject it.
 
 ## Roadmap
 
@@ -54,8 +54,17 @@ then log out and log in as `diya@iiitb.ac.in` / `password` to accept or reject i
 
 ## Demo accounts
 
-Seeded on an empty database (password `password` for all): `aarav@iiitb.ac.in`, `diya@iiitb.ac.in`,
-`rohan@iiitb.ac.in`, `sneha@iiitb.ac.in`.
+Seeded automatically when the database is empty. Password is `password` for all.
+
+| Name | Roll number | Login email | Room |
+|---|---|---|---|
+| Khushi | MT2026043 | `khushi@iiitb.ac.in` | Block A, 101 |
+| Priti | MT2026075 | `priti@iiitb.ac.in` | Block A, 102 |
+| Suchi | MT2026110 | `suchi@iiitb.ac.in` | Block B, 201 |
+| Nitya Shree | MT2026120 | `nityashree@iiitb.ac.in` | Block B, 202 |
+
+If your database already has older demo data, reset it with `DROP DATABASE esd_room_swap;` in MySQL
+and restart the backend; it will recreate the tables and seed these students.
 
 ## API so far
 

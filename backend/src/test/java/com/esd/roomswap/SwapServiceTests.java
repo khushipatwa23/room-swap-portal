@@ -32,22 +32,22 @@ class SwapServiceTests {
 
     @Test
     void acceptSwapsRoomsAndCancelsOtherPendingRequests() {
-        Long aarav = s("aarav@iiitb.ac.in").getId();
-        Long diya = s("diya@iiitb.ac.in").getId();
-        Long rohan = s("rohan@iiitb.ac.in").getId();
-        Long sneha = s("sneha@iiitb.ac.in").getId();
+        Long khushi = s("khushi@iiitb.ac.in").getId();
+        Long priti = s("priti@iiitb.ac.in").getId();
+        Long suchi = s("suchi@iiitb.ac.in").getId();
+        Long nityashree = s("nityashree@iiitb.ac.in").getId();
 
-        var main = swapService.create(aarav, new CreateSwapRequest(diya, "Closer to my friends"));
-        var other1 = swapService.create(rohan, new CreateSwapRequest(aarav, null)); // involves aarav
-        var other2 = swapService.create(diya, new CreateSwapRequest(sneha, null));  // involves diya
-        var unrelated = swapService.create(rohan, new CreateSwapRequest(sneha, null));
+        var main = swapService.create(khushi, new CreateSwapRequest(priti, "Closer to my friends"));
+        var other1 = swapService.create(suchi, new CreateSwapRequest(khushi, null)); // involves khushi
+        var other2 = swapService.create(priti, new CreateSwapRequest(nityashree, null));  // involves priti
+        var unrelated = swapService.create(suchi, new CreateSwapRequest(nityashree, null));
 
-        assertThat(swapService.incoming(diya, true)).extracting("id").containsExactly(main.id());
+        assertThat(swapService.incoming(priti, true)).extracting("id").containsExactly(main.id());
 
-        swapService.accept(diya, main.id());
+        swapService.accept(priti, main.id());
 
-        assertThat(room("aarav@iiitb.ac.in")).isEqualTo("102");
-        assertThat(room("diya@iiitb.ac.in")).isEqualTo("101");
+        assertThat(room("khushi@iiitb.ac.in")).isEqualTo("102");
+        assertThat(room("priti@iiitb.ac.in")).isEqualTo("101");
         assertThat(swaps.findById(main.id()).orElseThrow().getStatus()).isEqualTo(SwapStatus.ACCEPTED);
         assertThat(swaps.findById(other1.id()).orElseThrow().getStatus()).isEqualTo(SwapStatus.CANCELLED);
         assertThat(swaps.findById(other2.id()).orElseThrow().getStatus()).isEqualTo(SwapStatus.CANCELLED);
@@ -56,27 +56,27 @@ class SwapServiceTests {
 
     @Test
     void rejectLeavesRoomsUnchanged() {
-        Long aarav = s("aarav@iiitb.ac.in").getId();
-        Long diya = s("diya@iiitb.ac.in").getId();
-        var r = swapService.create(aarav, new CreateSwapRequest(diya, null));
+        Long khushi = s("khushi@iiitb.ac.in").getId();
+        Long priti = s("priti@iiitb.ac.in").getId();
+        var r = swapService.create(khushi, new CreateSwapRequest(priti, null));
 
-        swapService.reject(diya, r.id());
+        swapService.reject(priti, r.id());
 
-        assertThat(room("aarav@iiitb.ac.in")).isEqualTo("101");
-        assertThat(room("diya@iiitb.ac.in")).isEqualTo("102");
+        assertThat(room("khushi@iiitb.ac.in")).isEqualTo("101");
+        assertThat(room("priti@iiitb.ac.in")).isEqualTo("102");
         assertThat(swaps.findById(r.id()).orElseThrow().getStatus()).isEqualTo(SwapStatus.REJECTED);
     }
 
     @Test
     void onlyRecipientCanRespondAndNoDuplicates() {
-        Long aarav = s("aarav@iiitb.ac.in").getId();
-        Long diya = s("diya@iiitb.ac.in").getId();
-        var r = swapService.create(aarav, new CreateSwapRequest(diya, null));
+        Long khushi = s("khushi@iiitb.ac.in").getId();
+        Long priti = s("priti@iiitb.ac.in").getId();
+        var r = swapService.create(khushi, new CreateSwapRequest(priti, null));
 
-        assertThatThrownBy(() -> swapService.accept(aarav, r.id())).isInstanceOf(ApiException.class);
-        assertThatThrownBy(() -> swapService.create(aarav, new CreateSwapRequest(diya, null)))
+        assertThatThrownBy(() -> swapService.accept(khushi, r.id())).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> swapService.create(khushi, new CreateSwapRequest(priti, null)))
                 .isInstanceOf(ApiException.class);
-        assertThatThrownBy(() -> swapService.create(aarav, new CreateSwapRequest(aarav, null)))
+        assertThatThrownBy(() -> swapService.create(khushi, new CreateSwapRequest(khushi, null)))
                 .isInstanceOf(ApiException.class);
     }
 }
