@@ -16,6 +16,8 @@ export default function Dashboard() {
   const [history, setHistory] = useState([])
   const [recipientId, setRecipientId] = useState('')
   const [message, setMessage] = useState('')
+  const [blockFilter, setBlockFilter] = useState('')
+  const [search, setSearch] = useState('')
   const [notice, setNotice] = useState(null) // green or red banner at the top: { type, text }
 
   const load = useCallback(async () => {
@@ -83,6 +85,14 @@ export default function Dashboard() {
 
   const pendingCount = incoming.filter((r) => r.status === 'PENDING').length
 
+  // narrow the list down by block and/or a search on name, roll no. or room no.
+  const blocks = [...new Set(students.map((s) => s.room.hostelBlock))].sort()
+  const q = search.trim().toLowerCase()
+  const filtered = students.filter((s) =>
+    (!blockFilter || s.room.hostelBlock === blockFilter) &&
+    (!q || `${s.firstName} ${s.lastName ?? ''} ${s.rollNumber} ${s.room.roomNumber}`.toLowerCase().includes(q)))
+  const picked = students.find((s) => String(s.id) === recipientId)
+
   return (
     <div className="container">
       <header className="topbar">
@@ -146,10 +156,19 @@ export default function Dashboard() {
         {!me.room ? (
           <p className="muted">You need an allotted room before you can request a swap.</p>
         ) : (
-          <form className="swap-form" onSubmit={sendRequest}>
+          <form onSubmit={sendRequest}>
+            <div className="swap-form">
+              <select value={blockFilter} onChange={(e) => { setBlockFilter(e.target.value); setRecipientId('') }}>
+                <option value="">All blocks</option>
+                {blocks.map((b) => <option key={b} value={b}>Block {b}</option>)}
+              </select>
+              <input placeholder="Search name, roll no. or room no." value={search}
+                     onChange={(e) => { setSearch(e.target.value); setRecipientId('') }} />
+            </div>
+            <div className="swap-form">
             <select value={recipientId} onChange={(e) => setRecipientId(e.target.value)} required>
-              <option value="">Select a student…</option>
-              {students.map((s) => (
+              <option value="">{filtered.length ? `Select a student (${filtered.length} found)…` : 'No one matches that'}</option>
+              {filtered.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.firstName} {s.lastName} ({s.rollNumber}) · Block {s.room.hostelBlock}, Room {s.room.roomNumber}
                 </option>
@@ -157,6 +176,13 @@ export default function Dashboard() {
             </select>
             <input placeholder="Message (optional)" maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} />
             <button type="submit">Send request</button>
+            </div>
+            {picked && (
+              <div className="swap-preview">
+                If {picked.firstName} accepts: you move to <strong><RoomLabel room={picked.room} /></strong>,
+                and {picked.firstName} moves to <strong><RoomLabel room={me.room} /></strong>.
+              </div>
+            )}
           </form>
         )}
       </section>

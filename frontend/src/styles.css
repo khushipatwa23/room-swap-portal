@@ -17,7 +17,7 @@ label.inline { flex-direction: row; align-items: center; gap: 6px; margin-bottom
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
 .actions { display: flex; gap: 6px; }
-.swap-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.swap-form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .swap-form select { flex: 2; min-width: 260px; }
 .swap-form input { flex: 1; min-width: 180px; }
 .error, .success { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; }
@@ -39,3 +39,4 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eef0f2; verti
 .logo { display: block; width: auto; }
 .login-logo { display: flex; justify-content: center; margin-bottom: 4px; }
 .site-footer { text-align: center; padding: 18px 16px; font-size: .85rem; color: #6b7280; border-top: 1px solid #e5e7eb; background: #fff; }
+.swap-preview { background: #eff6ff; color: #1e3a8a; border-radius: 6px; padding: 10px 12px; font-size: .92rem; }
