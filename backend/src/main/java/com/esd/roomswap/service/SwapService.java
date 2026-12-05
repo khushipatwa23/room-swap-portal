@@ -85,6 +85,12 @@ public class SwapService {
                 .map(SwapRequestDto::from).toList();
     }
 
+    /** Past requests (accepted, rejected, cancelled), whether I sent them or got them. */
+    @Transactional(readOnly = true)
+    public List<SwapRequestDto> history(Long me) {
+        return swapRepository.findHistoryFor(student(me)).stream().map(SwapRequestDto::from).toList();
+    }
+
     /**
      * The main part of 7.2. When the recipient says yes we swap the two rooms,
      * and then "cascade": any other pending request involving either of them gets

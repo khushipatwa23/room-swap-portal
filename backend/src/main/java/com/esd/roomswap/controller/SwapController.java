@@ -44,6 +44,11 @@ public class SwapController {
         return swapService.outgoing(me);
     }
 
+    @GetMapping("/swaps/history")
+    public List<SwapRequestDto> history(@RequestAttribute(STUDENT_ID_ATTR) Long me) {
+        return swapService.history(me);
+    }
+
     @PostMapping("/swaps/{id}/accept")
     public SwapRequestDto accept(@RequestAttribute(STUDENT_ID_ATTR) Long me, @PathVariable Long id) {
         return swapService.accept(me, id);

@@ -79,4 +79,21 @@ class SwapServiceTests {
         assertThatThrownBy(() -> swapService.create(khushi, new CreateSwapRequest(khushi, null)))
                 .isInstanceOf(ApiException.class);
     }
+
+    @Test
+    void historyShowsDecidedRequestsFromBothSides() {
+        Long khushi = s("khushi@iiitb.ac.in").getId();
+        Long priti = s("priti@iiitb.ac.in").getId();
+        Long suchi = s("suchi@iiitb.ac.in").getId();
+
+        var sent = swapService.create(khushi, new CreateSwapRequest(priti, null));
+        var got = swapService.create(suchi, new CreateSwapRequest(khushi, null));
+        var stillPending = swapService.create(khushi, new CreateSwapRequest(s("nityashree@iiitb.ac.in").getId(), null));
+        swapService.reject(priti, sent.id());
+        swapService.cancel(suchi, got.id());
+
+        assertThat(swapService.history(khushi)).extracting("id")
+                .containsExactlyInAnyOrder(sent.id(), got.id())
+                .doesNotContain(stillPending.id());
+    }
 }

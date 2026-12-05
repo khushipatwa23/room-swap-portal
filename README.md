@@ -79,6 +79,7 @@ version are removed automatically, so you shouldn't need to reset the database.
 | POST | `/api/swaps` | Bearer | `{recipientId, message?}` → create a PENDING request |
 | GET | `/api/swaps/incoming?pendingOnly=true` | Bearer | Requests sent to me (shown on login) |
 | GET | `/api/swaps/outgoing` | Bearer | Requests I sent |
+| GET | `/api/swaps/history` | Bearer | My accepted / rejected / cancelled requests, newest first |
 | POST | `/api/swaps/{id}/accept` | Bearer | Recipient accepts: rooms are swapped, other pending requests of both students are cancelled |
 | POST | `/api/swaps/{id}/reject` | Bearer | Recipient rejects: nothing changes |
 | POST | `/api/swaps/{id}/cancel` | Bearer | Requester withdraws a pending request |

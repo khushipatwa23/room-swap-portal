@@ -31,6 +31,15 @@ public interface SwapRequestRepository extends JpaRepository<SwapRequest, Long> 
             """)
     List<SwapRequest> findPendingInvolving(@Param("a") Student a, @Param("b") Student b);
 
+    /** Everything that's been decided one way or another and involves me, newest first. */
+    @Query("""
+            select r from SwapRequest r
+            where r.status <> com.esd.roomswap.entity.SwapStatus.PENDING
+              and (r.requester = :s or r.recipient = :s)
+            order by coalesce(r.respondedAt, r.createdAt) desc
+            """)
+    List<SwapRequest> findHistoryFor(@Param("s") Student s);
+
     /** Used by the seeder to clear out old demo students along with their requests. */
     @Modifying
     @Query("delete from SwapRequest r where r.requester = :s or r.recipient = :s")

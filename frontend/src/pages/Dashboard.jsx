@@ -13,27 +13,29 @@ export default function Dashboard() {
   const [students, setStudents] = useState([])
   const [incoming, setIncoming] = useState([])
   const [outgoing, setOutgoing] = useState([])
-  const [showAllIncoming, setShowAllIncoming] = useState(false)
+  const [history, setHistory] = useState([])
   const [recipientId, setRecipientId] = useState('')
   const [message, setMessage] = useState('')
   const [notice, setNotice] = useState(null) // green or red banner at the top: { type, text }
 
   const load = useCallback(async () => {
     try {
-      const [meRes, stuRes, inRes, outRes] = await Promise.all([
+      const [meRes, stuRes, inRes, outRes, histRes] = await Promise.all([
         api.get('/auth/me'),
         api.get('/students'),
-        api.get('/swaps/incoming', { params: { pendingOnly: !showAllIncoming } }),
+        api.get('/swaps/incoming'),
         api.get('/swaps/outgoing'),
+        api.get('/swaps/history'),
       ])
       setMe(meRes.data)
       setStudents(stuRes.data)
       setIncoming(inRes.data)
-      setOutgoing(outRes.data)
+      setOutgoing(outRes.data.filter((r) => r.status === 'PENDING'))
+      setHistory(histRes.data)
     } catch (err) {
       setNotice({ type: 'error', text: errorMessage(err) })
     }
-  }, [showAllIncoming])
+  }, [])
 
   useEffect(() => { load() }, [load])
 
@@ -108,12 +110,8 @@ export default function Dashboard() {
         <h2>
           Incoming requests {pendingCount > 0 && <span className="count">{pendingCount}</span>}
         </h2>
-        <label className="inline">
-          <input type="checkbox" checked={showAllIncoming} onChange={(e) => setShowAllIncoming(e.target.checked)} />
-          Show past requests too
-        </label>
         {incoming.length === 0 ? (
-          <p className="muted">No {showAllIncoming ? '' : 'pending '}requests.</p>
+          <p className="muted">Nothing waiting for you right now.</p>
         ) : (
           <table>
             <thead>
@@ -164,9 +162,9 @@ export default function Dashboard() {
       </section>
 
       <section className="card">
-        <h2>My requests</h2>
+        <h2>Requests I've sent</h2>
         {outgoing.length === 0 ? (
-          <p className="muted">You haven't sent any requests.</p>
+          <p className="muted">No pending requests from you.</p>
         ) : (
           <table>
             <thead>
@@ -187,6 +185,37 @@ export default function Dashboard() {
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Past requests</h2>
+        {history.length === 0 ? (
+          <p className="muted">No history yet. Accepted, rejected and withdrawn requests will show up here.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr><th></th><th>With</th><th>Rooms involved</th><th>Sent</th><th>Decided</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {history.map((r) => {
+                const iSent = r.requester.id === me.id
+                const other = iSent ? r.recipient : r.requester
+                return (
+                  <tr key={r.id}>
+                    <td className="muted">{iSent ? 'Sent' : 'Received'}</td>
+                    <td>{other.name}<div className="muted">{other.rollNumber}</div></td>
+                    <td>
+                      {r.requesterRoom.hostelBlock}-{r.requesterRoom.roomNumber} ⇄ {r.recipientRoom.hostelBlock}-{r.recipientRoom.roomNumber}
+                    </td>
+                    <td>{fmt(r.createdAt)}</td>
+                    <td>{fmt(r.respondedAt)}</td>
+                    <td><StatusBadge status={r.status} /></td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         )}
