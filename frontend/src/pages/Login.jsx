@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Logo from '../components/Logo.jsx'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -27,6 +28,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={submit}>
+        <div className="login-logo"><Logo height={64} /></div>
         <h1>Hostel Room Swap</h1>
         <p className="muted">Log in with your student account</p>
         <label>

@@ -40,6 +40,11 @@ npm install
 npm run dev
 ```
 
+The IIIT Bangalore logo is loaded from `frontend/public/iiitb-logo.png`. If it is missing, download it with:
+```bash
+curl -L -o frontend/public/iiitb-logo.png https://www.iiitb.ac.in/includefiles/settings/IIITB_logo_with_Institute_Name_png1.png
+```
+
 Open http://localhost:5173, log in as `khushi@iiitb.ac.in` / `password`, send a request to Priti,
 then log out and log in as `priti@iiitb.ac.in` / `password` to accept or reject it.
 

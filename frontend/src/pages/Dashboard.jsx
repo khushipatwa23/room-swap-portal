@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 import RoomLabel from '../components/RoomLabel.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
+import Logo from '../components/Logo.jsx'
 
 const fmt = (ts) => (ts ? new Date(ts).toLocaleString() : '')
 
@@ -75,9 +76,12 @@ export default function Dashboard() {
   return (
     <div className="container">
       <header className="topbar">
-        <div>
-          <h1>Hostel Room Swap</h1>
-          <div className="muted">{me.firstName} {me.lastName} · {me.rollNumber}</div>
+        <div className="brand">
+          <Logo height={52} />
+          <div>
+            <h1>Hostel Room Swap</h1>
+            <div className="muted">{me.firstName} {me.lastName} · {me.rollNumber}</div>
+          </div>
         </div>
         <button className="secondary" onClick={logout}>Log out</button>
       </header>
