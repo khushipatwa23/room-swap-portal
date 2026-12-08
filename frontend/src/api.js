@@ -11,11 +11,12 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// a 401 means the token expired or is junk, so log out and go back to login
+// a 401 means the token expired or is junk, so log out and go back to login.
+// not for the sign-in call itself, there the login page shows the error
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && !err.config.url.includes('/auth/login')) {
+    if (err.response?.status === 401 && !err.config.url.includes('/auth/google')) {
       localStorage.removeItem('token')
       localStorage.removeItem('role')
       window.location.href = '/login'

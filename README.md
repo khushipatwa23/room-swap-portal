@@ -14,6 +14,8 @@ Academic ERP (ESD project), use case **7.2**:
 
 The design report (use case, sequence, class, ER and state diagrams, table definitions, OR mapping, SQL scripts, sample data and the swap cascade) is [docs/Database-Design.pdf](docs/Database-Design.pdf).
 
+Notes for the demo (normal flow, error cases, Google login for both roles, and where to change what) are in [docs/DEMO-GUIDE.md](docs/DEMO-GUIDE.md).
+
 See [docs/DESIGN.md](docs/DESIGN.md) for the class diagram, OR mapping, request lifecycle and
 how the swap cascade works. The SQL scripts are in [db/](db).
 
