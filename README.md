@@ -12,9 +12,7 @@ Academic ERP (ESD project), use case **7.2**:
 - **Frontend:** React 18 (Vite), React Router, Axios
 - **Login:** Sign in with Google (OAuth 2.0 / OpenID Connect ID token), with two roles
 
-The database design report (class diagram, ER diagram, OR mapping, SQL scripts, sample data and the swap cascade) is [docs/Database-Design.pdf](docs/Database-Design.pdf).
-
-All the diagrams (ER, class, use case, two sequence diagrams and the request state diagram) are in [docs/Diagrams.pdf](docs/Diagrams.pdf), with one PDF/PNG/SVG per diagram under [docs/diagrams/](docs/diagrams/).
+The design report (use case, sequence, class, ER and state diagrams, table definitions, OR mapping, SQL scripts, sample data and the swap cascade) is [docs/Database-Design.pdf](docs/Database-Design.pdf).
 
 See [docs/DESIGN.md](docs/DESIGN.md) for the class diagram, OR mapping, request lifecycle and
 how the swap cascade works. The SQL scripts are in [db/](db).
